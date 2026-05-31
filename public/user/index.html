@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Blog CMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fafaf8;--text:#1a1a1a;--muted:#6b7280;--border:#e5e7eb;--accent:#2563eb;--surface:#fff;--sans:'Inter',sans-serif;--serif:'Lora',serif}
+body{background:var(--bg);color:var(--text);font-family:var(--sans)}
+header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.header-inner{max-width:1100px;margin:0 auto;padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--serif);font-size:1.4rem;font-weight:600;color:var(--text);text-decoration:none}
+.header-actions{display:flex;align-items:center;gap:1rem}
+.header-actions a{color:var(--muted);font-size:0.85rem;text-decoration:none;transition:color 0.15s}
+.header-actions a:hover{color:var(--accent)}
+.btn-login{background:var(--accent);color:#fff!important;padding:0.4rem 1rem;border-radius:6px}
+.btn-login:hover{opacity:0.88}
+main{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+
+/* Pages */
+.page{display:none}.page.active{display:block}
+
+/* Home */
+.hero{text-align:center;padding:3rem 0 2rem}
+.hero h1{font-family:var(--serif);font-size:2.8rem;font-weight:600;line-height:1.2;margin-bottom:0.75rem}
+.hero p{color:var(--muted);font-size:1rem;max-width:500px;margin:0 auto 1.5rem}
+.search-bar{display:flex;gap:0.5rem;max-width:480px;margin:0 auto}
+.search-bar input{flex:1;border:1px solid var(--border);background:var(--surface);padding:0.65rem 1rem;border-radius:8px;font-family:var(--sans);font-size:0.9rem;outline:none}
+.search-bar input:focus{border-color:var(--accent)}
+.search-bar button{background:var(--accent);color:#fff;border:none;padding:0.65rem 1.25rem;border-radius:8px;cursor:pointer;font-size:0.9rem}
+
+.filters{display:flex;gap:0.5rem;flex-wrap:wrap;margin:1.5rem 0}
+.filter-chip{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:0.78rem;padding:0.35rem 0.9rem;border-radius:20px;cursor:pointer;transition:all 0.15s}
+.filter-chip:hover,.filter-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.5rem;margin-bottom:2rem}
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s}
+.post-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.post-card-body{padding:1.25rem}
+.post-card-cat{font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:0.5rem}
+.post-card-title{font-family:var(--serif);font-size:1.15rem;font-weight:600;line-height:1.4;margin-bottom:0.5rem}
+.post-card-excerpt{color:var(--muted);font-size:0.82rem;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-card-footer{padding:0.75rem 1.25rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;color:var(--muted)}
+.post-tags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.75rem}
+.tag{background:#f3f4f6;color:var(--muted);font-size:0.7rem;padding:2px 8px;border-radius:20px}
+
+.pagination{display:flex;justify-content:center;gap:0.5rem;margin-top:1rem}
+.page-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--sans);font-size:0.85rem;padding:0.4rem 0.9rem;border-radius:6px;cursor:pointer}
+.page-btn:hover,.page-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Single post */
+.post-back{color:var(--accent);font-size:0.85rem;cursor:pointer;margin-bottom:1.5rem;display:inline-flex;align-items:center;gap:0.4rem;background:none;border:none;font-family:var(--sans)}
+.post-back:hover{text-decoration:underline}
+.post-header{margin-bottom:2rem}
+.post-header h1{font-family:var(--serif);font-size:2.2rem;font-weight:600;line-height:1.3;margin-bottom:1rem}
+.post-meta{display:flex;gap:1rem;color:var(--muted);font-size:0.82rem;flex-wrap:wrap}
+.post-content{max-width:720px;line-height:1.85;font-size:1rem}
+.post-content h1,.post-content h2,.post-content h3{font-family:var(--serif);margin:1.75rem 0 0.75rem;line-height:1.3}
+.post-content h1{font-size:1.8rem}.post-content h2{font-size:1.4rem}.post-content h3{font-size:1.15rem}
+.post-content p{margin-bottom:1rem}
+.post-content code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:0.85em;font-family:monospace}
+.post-content pre{background:#1e1e2e;color:#cdd6f4;padding:1.25rem;border-radius:8px;overflow-x:auto;margin:1rem 0}
+.post-content pre code{background:none;color:inherit;padding:0}
+.post-content ul,.post-content ol{padding-left:1.5rem;margin-bottom:1rem}
+.post-content li{margin-bottom:0.35rem}
+.post-content blockquote{border-left:3px solid var(--accent);padding-left:1rem;color:var(--muted);font-style:italic;margin:1rem 0}
+.post-content a{color:var(--accent)}
+.post-content strong{font-weight:600}
+
+/* Auth modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;padding:2rem;width:100%;max-width:400px;margin:1rem}
+.modal h3{font-size:1.2rem;margin-bottom:1.5rem;font-family:var(--serif)}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.35rem}
+.form-group input{width:100%;border:1px solid var(--border);padding:0.65rem 0.9rem;border-radius:6px;font-family:var(--sans);font-size:0.9rem;outline:none}
+.form-group input:focus{border-color:var(--accent)}
+.btn-full{width:100%;background:var(--accent);color:#fff;border:none;font-family:var(--sans);font-weight:600;font-size:0.9rem;padding:0.75rem;border-radius:6px;cursor:pointer;margin-top:0.5rem}
+.switch-auth{text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--muted)}
+.switch-auth a{color:var(--accent);cursor:pointer}
+.auth-err{color:#ef4444;font-size:0.78rem;margin-top:0.5rem;text-align:center}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-state p{font-size:1rem;margin-top:0.5rem}
+
+/* Logged in user bar */
+.user-bar{display:flex;align-items:center;gap:0.5rem;font-size:0.85rem}
+.user-greeting{color:var(--muted)}
+.logout-link{color:var(--accent2,#ef4444);cursor:pointer;font-size:0.8rem;background:none;border:none;font-family:var(--sans)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="showHome()">The Blog</a>
+    <div class="header-actions">
+      <a href="/admin" target="_blank">Admin ↗</a>
+      <div id="auth-btns">
+        <a href="#" onclick="openModal('login')">Login</a>
+        <a href="#" class="btn-login" onclick="openModal('register')">Sign Up</a>
+      </div>
+      <div id="user-bar" style="display:none" class="user-bar">
+        <span class="user-greeting">Hi, <strong id="u-name"></strong></span>
+        <button class="logout-link" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Home -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <h1>Stories worth reading</h1>
+      <p>Discover articles on technology, tutorials, lifestyle and more.</p>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search posts..." onkeydown="if(event.key==='Enter')doSearch()"/>
+        <button onclick="doSearch()">Search</button>
+      </div>
+    </div>
+    <div class="filters" id="cat-filters"></div>
+    <div class="posts-grid" id="posts-grid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- Single Post -->
+  <div class="page" id="page-post">
+    <button class="post-back" onclick="showHome()">← Back to posts</button>
+    <div class="post-header">
+      <div style="margin-bottom:0.5rem" id="post-cat-badge"></div>
+      <h1 id="post-title"></h1>
+      <div class="post-meta">
+        <span>By <strong id="post-author"></strong></span>
+        <span id="post-date"></span>
+        <span id="post-views"></span>
+      </div>
+    </div>
+    <div class="post-content" id="post-body"></div>
+    <div class="post-tags" id="post-tags-list" style="margin-top:2rem"></div>
+  </div>
+</main>
+
+<!-- Login/Register Modal -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <div id="login-form">
+      <h3>Welcome back</h3>
+      <div class="form-group"><label>Email</label><input type="email" id="a-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="a-pass" placeholder="Password"/></div>
+      <button class="btn-full" onclick="doLogin()">Sign In</button>
+      <div class="auth-err" id="a-err"></div>
+      <div class="switch-auth">No account? <a onclick="switchToRegister()">Sign up free</a></div>
+    </div>
+    <div id="register-form" style="display:none">
+      <h3>Create account</h3>
+      <div class="form-group"><label>Name</label><input type="text" id="r-name" placeholder="Your name"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="r-pass" placeholder="Choose password"/></div>
+      <button class="btn-full" onclick="doRegister()">Create Account</button>
+      <div class="auth-err" id="r-err"></div>
+      <div class="switch-auth">Already have an account? <a onclick="switchToLogin()">Sign in</a></div>
+    </div>
+    <div style="text-align:center;margin-top:1rem"><a href="#" style="font-size:0.8rem;color:var(--muted)" onclick="closeModal()">Close</a></div>
+  </div>
+</div>
+
+<script>
+let USER_TOKEN = localStorage.getItem('blog_token') || '';
+let currentPage = 1, currentCat = '', currentSearch = '';
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', ...(USER_TOKEN ? { 'Authorization': `Bearer ${USER_TOKEN}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  return r.json();
+}
+
+function showHome() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-home').classList.add('active');
+  loadPosts();
+}
+
+async function loadPosts(page = currentPage) {
+  currentPage = page;
+  const params = new URLSearchParams({ page, limit: 6 });
+  if (currentCat) params.set('category', currentCat);
+  if (currentSearch) params.set('search', currentSearch);
+  const data = await api('GET', `/api/posts?${params}`);
+  renderPosts(data.posts || []);
+  renderPagination(data.pages || 1, data.page || 1);
+}
+
+function renderPosts(posts) {
+  const grid = document.getElementById('posts-grid');
+  if (!posts.length) { grid.innerHTML = '<div class="empty-state"><p>No posts found.</p></div>'; return; }
+  grid.innerHTML = posts.map(p => `
+    <div class="post-card" onclick="openPost('${p.slug}')">
+      <div class="post-card-body">
+        <div class="post-card-cat">${p.category}</div>
+        <div class="post-card-title">${p.title}</div>
+        <div class="post-card-excerpt">${p.excerpt}</div>
+        <div class="post-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="post-card-footer">
+        <span>By ${p.authorName}</span>
+        <span>${new Date(p.createdAt).toLocaleDateString()}</span>
+        <span>👁 ${p.views}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderPagination(pages, current) {
+  const el = document.getElementById('pagination');
+  if (pages <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = Array.from({ length: pages }, (_, i) => i + 1).map(p =>
+    `<button class="page-btn ${p === current ? 'active' : ''}" onclick="loadPosts(${p})">${p}</button>`).join('');
+}
+
+async function loadCategories() {
+  const cats = await api('GET', '/api/categories');
+  document.getElementById('cat-filters').innerHTML =
+    `<span class="filter-chip ${!currentCat ? 'active' : ''}" onclick="setCat('')">All</span>` +
+    cats.map(c => `<span class="filter-chip ${currentCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</span>`).join('');
+}
+
+function setCat(c) { currentCat = c; currentPage = 1; loadCategories(); loadPosts(); }
+function doSearch() { currentSearch = document.getElementById('search-input').value; currentPage = 1; loadPosts(); }
+
+async function openPost(slug) {
+  const p = await api('GET', `/api/posts/${slug}`);
+  if (p.error) return;
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-post').classList.add('active');
+  document.getElementById('post-cat-badge').innerHTML = `<span style="font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:600">${p.category}</span>`;
+  document.getElementById('post-title').textContent = p.title;
+  document.getElementById('post-author').textContent = p.authorName;
+  document.getElementById('post-date').textContent = new Date(p.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('post-views').textContent = `${p.views} views`;
+  document.getElementById('post-body').innerHTML = p.html;
+  document.getElementById('post-tags-list').innerHTML = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  window.scrollTo(0, 0);
+}
+
+function openModal(type) { document.getElementById('auth-modal').classList.add('open'); if (type === 'register') switchToRegister(); else switchToLogin(); }
+function closeModal() { document.getElementById('auth-modal').classList.remove('open'); }
+function switchToLogin() { document.getElementById('login-form').style.display = 'block'; document.getElementById('register-form').style.display = 'none'; }
+function switchToRegister() { document.getElementById('login-form').style.display = 'none'; document.getElementById('register-form').style.display = 'block'; }
+
+async function doLogin() {
+  const data = await api('POST', '/api/auth/login', { email: document.getElementById('a-email').value, password: document.getElementById('a-pass').value });
+  if (data.error) { document.getElementById('a-err').textContent = data.error; return; }
+  USER_TOKEN = data.token; localStorage.setItem('blog_token', USER_TOKEN);
+  setUserUI(data.user); closeModal();
+}
+
+async function doRegister() {
+  const data = await api('POST', '/api/auth/register', { name: document.getElementById('r-name').value, email: document.getElementById('r-email').value, password: document.getElementById('r-pass').value });
+  if (data.error) { document.getElementById('r-err').textContent = data.error; return; }
+  USER_TOKEN = data.token; localStorage.setItem('blog_token', USER_TOKEN);
+  setUserUI(data.user); closeModal();
+}
+
+function doLogout() { USER_TOKEN = ''; localStorage.removeItem('blog_token'); document.getElementById('auth-btns').style.display = 'flex'; document.getElementById('user-bar').style.display = 'none'; }
+
+function setUserUI(user) {
+  document.getElementById('auth-btns').style.display = 'none';
+  document.getElementById('user-bar').style.display = 'flex';
+  document.getElementById('u-name').textContent = user.name;
+}
+
+// Init
+if (USER_TOKEN) api('GET', '/api/auth/me').then(u => { if (u.id) setUserUI(u); });
+loadCategories();
+loadPosts();
+</script>
+</body>
+</html>
